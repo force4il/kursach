@@ -16,7 +16,6 @@ public final class Model {
             double distance,
             int violations,
             List<TrafficLight> lights,
-            boolean automatic,
             boolean running
     ) {}
 
@@ -35,7 +34,6 @@ public final class Model {
 
     private int violations;
 
-    private boolean automatic;
     private boolean running;
 
     private final List<TrafficLight> lights = new ArrayList<>();
@@ -56,7 +54,7 @@ public final class Model {
         return new State(
                 time, x, v, a, distance,
                 violations, List.copyOf(lights),
-                automatic, running
+                running
         );
     }
 
@@ -70,7 +68,7 @@ public final class Model {
         double oldTime = time;
         double oldV = v;
 
-        a = automatic ? automaticAcceleration() : pedal;
+        a = pedal;
 
         double movingTime = dt;
 
@@ -126,30 +124,6 @@ public final class Model {
         return 2 * distance / (speed + Math.sqrt(Math.max(0, d)));
     }
 
-    private double automaticAcceleration() {
-        double targetSpeed = 15;
-        for (TrafficLight light : lights) {
-            if (!light.enabled() || light.position() < x)
-                continue;
-
-            double distance = light.position() - x;
-            Phase phase = light.phase(time);
-            boolean canPass = phase == Phase.GREEN
-                    && light.remaining(time)
-                    > distance / Math.max(1, v) + 2;
-
-            if (!canPass)
-                targetSpeed = Math.min(targetSpeed, Math.sqrt(6 * Math.max(0, distance - 1)));
-
-            break;
-        }
-
-        return Math.max(
-                -4,
-                Math.min(2, (targetSpeed - v) * 2)
-        );
-    }
-
     public void addLight(double distance, double red, double green) {
         if (!Double.isFinite(distance) || distance <= 0)
             throw new IllegalArgumentException("Некорректное расстояние");
@@ -189,7 +163,6 @@ public final class Model {
 
         violations = 0;
         running = false;
-        automatic = false;
     }
 
     public void setPedal(double pedal) {
@@ -197,10 +170,6 @@ public final class Model {
             throw new IllegalArgumentException("Некорректное ускорение");
 
         this.pedal = Math.max(-4, Math.min(2, pedal));
-    }
-
-    public void setAutomatic(boolean automatic) {
-        this.automatic = automatic;
     }
 
     public void setRunning(boolean running) {

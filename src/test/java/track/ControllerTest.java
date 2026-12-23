@@ -36,12 +36,14 @@ class ControllerTest {
     void controllerEvents() throws Exception {
         try (Controller controller = new Controller()) {
             CountDownLatch latch = new CountDownLatch(1);
+
             controller.subscribeEvents(event -> {
-                if (event.type().equals("Автопилот"))
+                if (event.type().equals("Старт"))
                     latch.countDown();
             });
 
-            controller.setAutomatic(true);
+            controller.start();
+
             assertTrue(latch.await(2, TimeUnit.SECONDS));
         }
     }

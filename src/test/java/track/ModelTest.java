@@ -65,19 +65,6 @@ class ModelTest {
     }
 
     @Test
-    void automaticMovement() {
-        Model model = new Model();
-
-        model.setAutomatic(true);
-        for (int i = 0; i < 200; i++)
-            model.step(0.05);
-
-        assertTrue(model.state().x() > 0);
-        assertTrue(model.state().x() < 150);
-        assertEquals(0, model.state().violations());
-    }
-
-    @Test
     void invalidTimeStep() {
         Model model = new Model();
 

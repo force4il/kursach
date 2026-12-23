@@ -54,14 +54,6 @@ class ScenarioTest {
     }
 
     @Test
-    void automaticScenario() {
-        Scenario scenario = ScenarioRegistry.AUTOMATIC;
-        Model.State state = execute(scenario);
-
-        assertTrue(scenario.passed(state), scenario.report(state));
-    }
-
-    @Test
     void violationScenario() {
         Scenario scenario = ScenarioRegistry.VIOLATION;
         Model.State state = execute(scenario);

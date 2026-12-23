@@ -50,33 +50,6 @@ public abstract class Scenario {
 
     public String report(Model.State state) {
         String result = passed(state) ? "ТЕСТ ПРОЙДЕН" : "ТЕСТ НЕ ПРОЙДЕН";
-        if (this instanceof AutomaticScenario)
-            return String.format("""
-                        Сценарий: %s
-    
-                        Ожидаемые условия:
-                        0 < x < 150 м
-                        0 <= v <= 15 м/с
-                        Нарушений: 0
-    
-                        Фактические результаты:
-                        Время: %.2f с
-                        Координата: %.6f м
-                        Скорость: %.6f м/с
-                        Ускорение: %.6f м/с²
-                        Нарушений: %d
-    
-                        Результат: %s
-                        """,
-                    title,
-                    state.time(),
-                    state.x(),
-                    state.speed(),
-                    state.acceleration(),
-                    state.violations(),
-                    result
-            );
-
         return String.format("""
                     Сценарий: %s
     

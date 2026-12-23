@@ -6,7 +6,6 @@ import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 import track.Controller;
 import track.model.Model;
-import track.model.scenario.AutomaticScenario;
 import track.model.scenario.Scenario;
 import track.model.scenario.ScenarioRegistry;
 import track.Storage;
@@ -162,11 +161,9 @@ public final class Scenarios extends JFrame {
             actualV.add(t, point.speed());
             actualA.add(t, point.acceleration());
 
-            if (!(current instanceof AutomaticScenario)) {
-                expectedX.add(t, current.expectedX(t));
-                expectedV.add(t, current.expectedV(t));
-                expectedA.add(t, current.expectedA(t));
-            }
+            expectedX.add(t, current.expectedX(t));
+            expectedV.add(t, current.expectedV(t));
+            expectedA.add(t, current.expectedA(t));
         }
 
         for (XYSeries series : all)

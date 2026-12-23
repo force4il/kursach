@@ -20,8 +20,6 @@ public final class ControlPanel extends JPanel {
     private final JButton start = new JButton("Старт");
     private final JButton pause = new JButton("Пауза");
 
-    private final JCheckBox automatic = new JCheckBox("Автопилот");
-
     private final JSlider pedal = new JSlider(-4, 2, 0);
 
     public ControlPanel(Controller controller) {
@@ -40,7 +38,6 @@ public final class ControlPanel extends JPanel {
         buttons.add(gas);
         buttons.add(brake);
         buttons.add(neutral);
-        buttons.add(automatic);
 
         pedal.setMajorTickSpacing(1);
         pedal.setPaintTicks(true);
@@ -60,8 +57,6 @@ public final class ControlPanel extends JPanel {
         gas.addActionListener(e -> setPedal(2));
         brake.addActionListener(e -> setPedal(-4));
         neutral.addActionListener(e -> setPedal(0));
-
-        automatic.addActionListener(e -> controller.setAutomatic(automatic.isSelected()));
 
         pedal.addChangeListener(e -> controller.setPedal(pedal.getValue()));
 
@@ -83,8 +78,7 @@ public final class ControlPanel extends JPanel {
     }
 
     public void setPedal(int value) {
-        if (!automatic.isSelected())
-            pedal.setValue(value);
+        pedal.setValue(value);
     }
 
     public void update(Model.State state) {
@@ -101,8 +95,6 @@ public final class ControlPanel extends JPanel {
                 )
         );
         violations.setText("Нарушения: " + state.violations());
-        automatic.setSelected(state.automatic());
-        pedal.setEnabled(!state.automatic());
         start.setEnabled(!state.running());
         pause.setEnabled(state.running());
     }

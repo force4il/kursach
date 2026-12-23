@@ -131,6 +131,13 @@ public final class Controller implements AutoCloseable {
         }
     }
 
+    @Override
+    public void close() {
+        worker.shutdownNow();
+        listeners.clear();
+        eventListeners.clear();
+    }
+
     public Controller() {
         worker.scheduleAtFixedRate(this::tick, 0, 50, TimeUnit.MILLISECONDS);
     }
@@ -148,6 +155,23 @@ public final class Controller implements AutoCloseable {
             model.setRunning(false);
             addEvent(new Model.Event(model.state().time(), "Ошибка моделирования", e.toString()));
             publish();
+        }
+    }
+
+    private void addEvent(Model.Event event) {
+        synchronized (events) {
+            events.add(event);
+
+            if (events.size() > 20000)
+                events.removeFirst();
+        }
+
+        for (Consumer<Model.Event> listener : eventListeners) {
+            try {
+                listener.accept(event);
+            } catch (RuntimeException e) {
+                e.printStackTrace();
+            }
         }
     }
 
@@ -208,13 +232,6 @@ public final class Controller implements AutoCloseable {
         });
     }
 
-    public void setAutomatic(boolean enabled) {
-        command(m -> {
-            m.setAutomatic(enabled);
-            log("Автопилот", enabled ? "Включён" : "Выключен");
-        });
-    }
-
     public void setPedal(double value) {
         command(m -> m.setPedal(value));
     }
@@ -251,23 +268,6 @@ public final class Controller implements AutoCloseable {
         addEvent(new Model.Event(model.state().time(), type, description));
     }
 
-    private void addEvent(Model.Event event) {
-        synchronized (events) {
-            events.add(event);
-
-            if (events.size() > 20000)
-                events.removeFirst();
-        }
-
-        for (Consumer<Model.Event> listener : eventListeners) {
-            try {
-                listener.accept(event);
-            } catch (RuntimeException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
     public List<Model.Event> events() {
         synchronized (events) {
             return List.copyOf(events);
@@ -282,12 +282,5 @@ public final class Controller implements AutoCloseable {
 
     public Model.State state() {
         return state;
-    }
-
-    @Override
-    public void close() {
-        worker.shutdownNow();
-        listeners.clear();
-        eventListeners.clear();
     }
 }
