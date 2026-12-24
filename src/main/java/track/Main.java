@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 
 import track.Storage.TrendPoint;
 import track.model.Model;
@@ -31,6 +32,11 @@ public final class Main {
     public boolean collectPosition = true;
     public boolean collectAcceleration = true;
     public boolean collectDistance = true;
+
+    private Charts charts;
+    private Events events;
+    private LightSettings lightSettings;
+    private Scenarios scenarios;
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
@@ -72,13 +78,17 @@ public final class Main {
 
         JPanel navigation = new JPanel();
 
-        navigation.add(button("Светофоры", () -> new LightSettings(frame, controller).setVisible(true)));
+        navigation.add(button("Светофоры", () ->
+                lightSettings = openOrFocus(lightSettings, () -> new LightSettings(frame, controller))));
 
-        navigation.add(button("Графики", () -> new Charts(frame, this).setVisible(true)));
+        navigation.add(button("Графики", () ->
+                charts = openOrFocus(charts, () -> new Charts(frame, this))));
 
-        navigation.add(button("События", () -> new Events(frame, controller).setVisible(true)));
+        navigation.add(button("События", () ->
+                events = openOrFocus(events, () -> new Events(frame, controller))));
 
-        navigation.add(button("Тестовые сценарии", () -> new Scenarios(frame, controller).setVisible(true)));
+        navigation.add(button("Тестовые сценарии", () ->
+                scenarios = openOrFocus(scenarios, () -> new Scenarios(frame, controller))));
 
         bottom.add(navigation, BorderLayout.SOUTH);
 
@@ -101,6 +111,21 @@ public final class Main {
         JButton button = new JButton(title);
         button.addActionListener(e -> action.run());
         return button;
+    }
+
+    private <T extends JFrame> T openOrFocus(T existing, Supplier<T> creator) {
+        if (existing != null && existing.isDisplayable()) {
+            if (existing.getState() == Frame.ICONIFIED)
+                existing.setState(Frame.NORMAL);
+
+            existing.toFront();
+            existing.requestFocus();
+            return existing;
+        }
+
+        T created = creator.get();
+        created.setVisible(true);
+        return created;
     }
 
     private void update(Model.State state) {
